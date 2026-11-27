@@ -45,14 +45,14 @@ Why: Smashrun (smashrun.com/miharekar) is effectively abandonware, but its chart
 | Users | Just you. Single user, no accounts, no auth: the tailnet is the boundary (§8, §10), except for one secret path that Strava's webhook reaches through a Cloudflare Tunnel (§6.5, §10). |
 | Garmin access | [Garmin Connect Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/); the key is `GARMIN_API_TOKEN` in `.env`. |
 | History gaps | Strava API (archive as fallback) for runs before Garmin, plus Smashrun for their tracks and the one Smashrun-only run. |
-| FIT parser | Our own decoder, `Track::FitFile` (§4.6, AGENTS.md): it reads only the 17 fields of 4 messages the app uses, as raw integers, about 12 ms a file at p50 in the app (5.6 ms in the prototype walk). `fit_kit` doesn't build on Ruby 4.0.9. No CRC checks, first segment only, and compressed timestamp headers are framed but give no timestamp, so such a record raises; malformed bytes raise `Track::Error`. |
+| FIT parser | Our own decoder, `Track::FitFile` (§4.6, AGENTS.md): it reads only the 17 fields of 4 messages the app uses, as raw integers, about 12 ms a file at p50 in the app (5.6 ms in the prototype walk). `fit_kit` doesn't build on Ruby 4.0.10. No CRC checks, first segment only, and compressed timestamp headers are framed but give no timestamp, so such a record raises; malformed bytes raise `Track::Error`. |
 | Maps | Mapbox GL JS for every map (run map, Pro Map), the `mapbox/light-v11` and `dark-v11` styles following the theme (the OS under System), terrain layers on top (§4.5). The public `MAPBOX_TOKEN` from `.env` is rendered into the page. |
 | Activity types | All running subtypes: road, trail, track, treadmill, indoor, virtual, ultra. Treadmill, indoor and virtual runs are flagged. |
 | Performance index | VDOT only. SPI has no physical meaning, and VDOT predicted the owner's PRs more accurately (§5). Presented the Smashrun way: a zone strip and an estimated finish you can step through the distances. |
 | Controls | Every choice among options is a group of buttons (`aria-pressed`). No `<select>` anywhere (§9). |
 | Units | Metric only: km, min/km, m, °C, 24h clock, weeks start Monday. |
 | Theme | System, Light or Dark; a switch in the nav, stored in a long-lived cookie and rendered on `<html data-theme>` by the server. |
-| Stack | Rails 8.1, Ruby 4.0.9 (mise), SQLite, Tailwind, Importmap, Hotwire, D3, Solid Queue, Cache and Cable. Follows Visualizer's `STYLE.md`. |
+| Stack | Rails 8.1, Ruby 4.0.10 (mise), SQLite, Tailwind, Importmap, Hotwire, D3, Solid Queue, Cache and Cable. Follows Visualizer's `STYLE.md`. |
 
 ## 4. Feature specs
 

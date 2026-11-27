@@ -238,7 +238,7 @@ See `AGENTS.md` for every task and its options. After pulling new code, run `bin
 
 ### Development
 
-Requirements: Ruby 4.0.9, SQLite, and Node for the JavaScript tests. `bin/configure` writes `.env` here too, and `bin/dev` loads it.
+Requirements: Ruby 4.0.10, SQLite, and Node for the JavaScript tests. `bin/configure` writes `.env` here too, and `bin/dev` loads it.
 
 ```bash
 bin/setup                    # install gems, prepare the database, then start bin/dev (--skip-server to just set up)
@@ -252,7 +252,7 @@ The tasks above also run directly as `bin/rails …`.
 
 ## Stack
 
-- Rails 8.1 on Ruby 4.0.9, SQLite, Solid Queue, Solid Cache and Solid Cable
+- Rails 8.1 on Ruby 4.0.10, SQLite, Solid Queue, Solid Cache and Solid Cable
 - Hotwire (Turbo and Stimulus) with Importmap, no Node build
 - D3 for every chart, Mapbox GL JS for every map, both vendored
 - Tailwind CSS v4 with light and dark themes
