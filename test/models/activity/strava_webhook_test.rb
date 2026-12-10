@@ -3,8 +3,12 @@ require "test_helper"
 class Activity::StravaWebhookTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
 
-  def handle(object_type:, aspect_type:, object_id: 1, updates: nil)
-    Activity.handle_strava_event(object_type:, aspect_type:, object_id:, updates:)
+  OWNER = 7
+
+  setup { Profile.instance.update!(strava_athlete_id: OWNER) }
+
+  def handle(object_type:, aspect_type:, object_id: 1, owner_id: OWNER, updates: nil)
+    Activity.handle_strava_event(object_type:, aspect_type:, object_id:, owner_id:, updates:)
   end
 
   def connect_strava
@@ -15,6 +19,26 @@ class Activity::StravaWebhookTest < ActiveSupport::TestCase
     freeze_time do
       assert_enqueued_with(job: Activity::SyncJob, at: 1.minute.from_now) { handle(object_type: "activity", aspect_type: "create") }
     end
+  end
+
+  test "events of another athlete or before the athlete is known change nothing" do
+    connect_strava
+    run = create(:activity, strava_id: 42)
+
+    handle(object_type: "activity", aspect_type: "create", owner_id: 8)
+    handle(object_type: "activity", aspect_type: "delete", object_id: 42, owner_id: 8)
+    handle(object_type: "athlete", aspect_type: "update", owner_id: 8, updates: {"authorized" => "false"})
+    handle(object_type: "activity", aspect_type: "create", owner_id: nil)
+    Profile.instance.update!(strava_athlete_id: nil)
+    handle(object_type: "activity", aspect_type: "create", owner_id: nil)
+
+    assert_no_enqueued_jobs
+    assert_equal 42, run.reload.strava_id
+    assert Profile.instance.strava_connected?
+  end
+
+  test "the owner id may arrive as a string" do
+    assert_enqueued_jobs(1, only: Activity::SyncJob) { handle(object_type: "activity", aspect_type: "create", owner_id: OWNER.to_s) }
   end
 
   test "an activity delete unlinks a Garmin run and broadcasts a refresh" do
@@ -60,7 +84,7 @@ class Activity::StravaWebhookTest < ActiveSupport::TestCase
   test "an athlete deauthorization disconnects Strava and broadcasts a refresh" do
     connect_strava
 
-    streams = capture_broadcasts("garmin_sync") { handle(object_type: "athlete", aspect_type: "update", object_id: 9, updates: {"authorized" => "false"}) }
+    streams = capture_broadcasts("garmin_sync") { handle(object_type: "athlete", aspect_type: "update", object_id: OWNER, updates: {"authorized" => "false"}) }
 
     assert_not Profile.instance.strava_connected?
     assert_equal 1, streams.size

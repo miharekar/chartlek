@@ -4,7 +4,9 @@ module Activity::StravaWebhook
   SYNC_DELAY = 1.minute
 
   class_methods do
-    def handle_strava_event(object_type:, aspect_type:, object_id:, updates: nil)
+    def handle_strava_event(object_type:, aspect_type:, object_id:, owner_id:, updates: nil)
+      return unless Profile.instance.strava_athlete?(owner_id)
+
       case [object_type, aspect_type]
       when %w[activity create]
         Activity::SyncJob.set(wait: SYNC_DELAY).perform_later

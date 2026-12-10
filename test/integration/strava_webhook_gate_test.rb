@@ -8,6 +8,7 @@ class StravaWebhookGateTest < ActionDispatch::IntegrationTest
     @previous = ENV["SECRET_KEY_BASE"]
     ENV["SECRET_KEY_BASE"] = "gate-test-secret"
     @token = Strava::Webhook.token
+    Profile.instance.update!(strava_athlete_id: 2)
     @challenge = {"hub.mode" => "subscribe", "hub.challenge" => "abc123", "hub.verify_token" => Strava::Webhook.verify_token}
   end
 
@@ -108,7 +109,7 @@ class StravaWebhookGateTest < ActionDispatch::IntegrationTest
 
   test "an event posted to the token path is accepted" do
     assert_enqueued_with(job: Activity::SyncJob) do
-      post "/strava/webhook/#{@token}", params: {object_type: "activity", aspect_type: "create", object_id: 1}, headers: CLOUDFLARE, as: :json
+      post "/strava/webhook/#{@token}", params: {object_type: "activity", aspect_type: "create", object_id: 1, owner_id: 2}, headers: CLOUDFLARE, as: :json
     end
 
     assert_response :success

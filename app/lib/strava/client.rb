@@ -28,8 +28,9 @@ class Strava::Client
   end
 
   def authorize(code, scope:)
-    store(request_token(grant_type: "authorization_code", code:, label: "token exchange"))
-    @profile.update!(strava_scope: scope)
+    token = request_token(grant_type: "authorization_code", code:, label: "token exchange")
+    store(token)
+    @profile.update!(strava_scope: scope, strava_athlete_id: token.dig("athlete", "id"))
   end
 
   def activities(after: nil)

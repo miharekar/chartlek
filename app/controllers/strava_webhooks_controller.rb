@@ -12,7 +12,7 @@ class StravaWebhooksController < ApplicationController
 
   def create
     event = request.request_parameters
-    Activity.handle_strava_event(object_type: event["object_type"], aspect_type: event["aspect_type"], object_id: event["object_id"], updates: event["updates"])
+    Activity.handle_strava_event(object_type: event["object_type"], aspect_type: event["aspect_type"], object_id: event["object_id"], owner_id: event["owner_id"], updates: event["updates"])
 
     head :ok
   end

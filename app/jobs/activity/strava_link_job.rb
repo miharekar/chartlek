@@ -2,6 +2,7 @@ class Activity::StravaLinkJob < ApplicationJob
   def perform(full: false)
     before = strava_state
     Activity.link_strava_now(full:)
+    Profile.instance.remember_strava_athlete
   rescue Strava::Client::NotConnected
     nil
   ensure

@@ -6,6 +6,7 @@ class StravaWebhooksControllerTest < ActionDispatch::IntegrationTest
     ENV["SECRET_KEY_BASE"] = "controller-test-secret"
     @path = "/strava/webhook/#{Strava::Webhook.token}"
     @verify = Strava::Webhook.verify_token
+    Profile.instance.update!(strava_athlete_id: 2)
   end
 
   teardown { ENV["SECRET_KEY_BASE"] = @previous }
@@ -72,9 +73,16 @@ class StravaWebhooksControllerTest < ActionDispatch::IntegrationTest
   test "an activity create queues a sync a minute out" do
     freeze_time do
       assert_enqueued_with(job: Activity::SyncJob, at: 1.minute.from_now) do
-        post @path, params: {object_type: "activity", aspect_type: "create", object_id: 1}, as: :json
+        post @path, params: {object_type: "activity", aspect_type: "create", object_id: 1, owner_id: 2}, as: :json
       end
     end
+  end
+
+  test "another athlete's activity create queues nothing" do
+    post @path, params: {object_type: "activity", aspect_type: "create", object_id: 1, owner_id: 3}, as: :json
+
+    assert_response :success
+    assert_no_enqueued_jobs
   end
 
   private

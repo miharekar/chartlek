@@ -448,7 +448,7 @@ Summary field notes: `startTimeGMT` and `startTimeLocal` are `"YYYY-MM-DD HH:MM:
 | `athlete` `update` with `updates.authorized` `"false"` | `Profile#disconnect_strava` and a refresh broadcast; the nav offers Connect Strava. |
 | anything else, including `activity` `update` | nothing |
 
-- Events aren't checked against `owner_id`: the subscription only covers athletes who authorized this app, which is the owner alone.
+- The subscription covers every athlete who authorized the Strava app, so `handle_strava_event` ignores any event whose `owner_id` isn't `profiles.strava_athlete_id`. The OAuth callback stores it from the token exchange's `athlete.id`; a connection made before the column existed gets it from `GET /athlete` at the end of the next `Activity::StravaLinkJob` (`Profile#remember_strava_athlete`), and every event is ignored until then. Disconnecting clears it.
 - `StravaWebhookGate` (`lib/middleware`, loaded by `config/application.rb` and inserted at the top of the stack, before `Rack::Deflater`, `ActionDispatch::Static`, host authorization and the request logger) is the only thing that admits a request to the webhook (§10).
 - Exposure: the `tunnel` service in `docker-compose.yml` (`cloudflare/cloudflared` 2026.10.2, `tunnel --no-autoupdate run`, Compose profile `tunnel`, only `TUNNEL_TOKEN` in its environment) connects the Cloudflare Tunnel `chartlek`. Its one published route is `chartlek-hooks.rekar.eu`, path `^/strava/webhook/[0-9a-f]+$`, to `http://chartlek:3000`; Cloudflare's free certificate covers only one subdomain level, hence the hostname. `.env` sets `COMPOSE_PROFILES=tunnel` to start it with `bin/up`; without `TUNNEL_TOKEN` and the profile Chartlek runs as before.
 

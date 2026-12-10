@@ -123,6 +123,7 @@ class Activity::StravaLinkTest < ActiveSupport::TestCase
 
   test "the job broadcasts a page refresh when it links a run and none otherwise" do
     Profile.instance.store_strava_tokens(access_token: "a", refresh_token: "r", expires_at: 6.hours.from_now.to_i)
+    stub_request(:get, "https://www.strava.com/api/v3/athlete").to_return(body: {id: 7}.to_json)
     garmin_run
     stub_request(:get, /strava\.com\/api\/v3\/athlete\/activities/).to_return(
       {body: [summary(555, RUN_AT)].to_json},
@@ -140,6 +141,7 @@ class Activity::StravaLinkTest < ActiveSupport::TestCase
 
   test "the job also broadcasts a refresh when gear rows or the first gear scan change" do
     Profile.instance.store_strava_tokens(access_token: "a", refresh_token: "r", expires_at: 6.hours.from_now.to_i)
+    stub_request(:get, "https://www.strava.com/api/v3/athlete").to_return(body: {id: 7}.to_json)
     changes = [-> { Gear.create!(strava_id: "g1", name: "Synthetic Shoe") }, -> { Gear.first.update!(name: "Renamed") }, -> { Profile.instance.update!(strava_gear_synced_at: Time.current) }]
 
     changes.each do |change|

@@ -75,4 +75,21 @@ class ProfileTest < ActiveSupport::TestCase
 
     assert @profile.invalid_key?
   end
+
+  test "remember_strava_athlete fetches the id once and disconnecting forgets it" do
+    client = Struct.new(:calls) { def athlete = (self.calls += 1) && {"id" => 77} }.new(0)
+
+    @profile.remember_strava_athlete(client)
+    assert_nil @profile.strava_athlete_id
+
+    @profile.store_strava_tokens(access_token: "a", refresh_token: "r", expires_at: 6.hours.from_now.to_i)
+    2.times { @profile.remember_strava_athlete(client) }
+
+    assert_equal 77, @profile.reload.strava_athlete_id
+    assert_equal 1, client.calls
+    assert @profile.strava_athlete?("77")
+
+    @profile.disconnect_strava
+    assert_nil @profile.reload.strava_athlete_id
+  end
 end

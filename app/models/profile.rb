@@ -67,12 +67,20 @@ class Profile < ApplicationRecord
     strava_connected? && !strava_gear_access?
   end
 
+  def strava_athlete?(id)
+    strava_athlete_id.present? && strava_athlete_id == Integer(id, exception: false)
+  end
+
+  def remember_strava_athlete(client = Strava::Client.new(profile: self))
+    update!(strava_athlete_id: client.athlete.fetch("id")) if strava_connected? && strava_athlete_id.nil?
+  end
+
   def store_strava_tokens(access_token:, refresh_token:, expires_at:)
     update!(strava_access_token: access_token, strava_refresh_token: refresh_token, strava_token_expires_at: Time.zone.at(expires_at))
   end
 
   def disconnect_strava
-    update_columns(strava_access_token: nil, strava_refresh_token: nil, strava_token_expires_at: nil, strava_scope: nil, strava_gear_synced_at: nil, strava_gear_attempts: 0)
+    update_columns(strava_access_token: nil, strava_refresh_token: nil, strava_token_expires_at: nil, strava_scope: nil, strava_athlete_id: nil, strava_gear_synced_at: nil, strava_gear_attempts: 0)
   end
 
   def disconnect_unreadable_strava

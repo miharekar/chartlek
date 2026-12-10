@@ -22,7 +22,7 @@ class StravaConnectionsControllerTest < ActionDispatch::IntegrationTest
 
   test "the callback stores the tokens, queues the full link and redirects with a notice" do
     state = start["state"]
-    stub_request(:post, TOKEN_URL).to_return(body: {access_token: "a-1", refresh_token: "r-1", expires_at: 6.hours.from_now.to_i}.to_json)
+    stub_request(:post, TOKEN_URL).to_return(body: {access_token: "a-1", refresh_token: "r-1", expires_at: 6.hours.from_now.to_i, athlete: {id: 77}}.to_json)
 
     assert_enqueued_with(job: Activity::StravaLinkJob, args: [{full: true}]) do
       get strava_callback_path(code: "the-code", state:, scope: "read,activity:read_all")
@@ -32,6 +32,7 @@ class StravaConnectionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Strava connected. Linking your runs.", flash[:notice]
     assert Profile.instance.strava_connected?
     assert_equal "r-1", Profile.instance.strava_refresh_token
+    assert_equal 77, Profile.instance.strava_athlete_id
   end
 
   test "a missing private scope is mentioned" do
