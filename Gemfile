@@ -60,4 +60,4 @@ gem "webmock", "~> 3.34", group: :test
 
 gem "csv", "~> 3.3"
 
-gem "rubyzip", "~> 3.0"
+gem "rubyzip", "~> 3.9"
